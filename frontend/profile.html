@@ -1,0 +1,73 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | MediTrack</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+<div class="dashboard-container">
+
+    <aside class="sidebar">
+        <h2>💊 MediTrack</h2>
+
+        <nav>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="medicines.html">Medicines</a>
+            <a href="add-medicine.html">Add Medicine</a>
+            <a href="expiry.html">Expiry Tracking</a>
+            <a href="suppliers.html">Suppliers</a>
+            <a href="reports.html">Reports</a>
+            <a href="profile.html" class="active">Profile</a>
+        </nav>
+
+        <button onclick="logout()">Logout</button>
+    </aside>
+
+    <main class="main-content">
+
+        <h1>My Profile</h1>
+        <p>View and update your account information.</p>
+
+        <div class="dashboard-card">
+            <h2>Personal Information</h2>
+
+            <form id="profileForm">
+
+                <label>Full Name</label>
+                <input type="text" id="fullName" required>
+
+                <label>Email Address</label>
+                <input type="email" id="email" disabled>
+
+                <label>Account Role</label>
+                <input type="text" id="role" disabled>
+
+                <p id="profileMessage" role="status"></p>
+
+                <button type="submit" class="auth-button">
+                    Save Changes
+                </button>
+
+            </form>
+        </div>
+
+        <div class="dashboard-card">
+            <h2>Account Information</h2>
+            <p><strong>Account Status:</strong> Active</p>
+            <p><strong>Application:</strong> MediTrack</p>
+        </div>
+
+    </main>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/profile.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,74 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Medicine | MediTrack</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="dashboard-container">
+
+    <aside class="sidebar">
+        <h2>💊 MediTrack</h2>
+        <nav>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="medicines.html">Medicines</a>
+            <a href="add-medicine.html" class="active">Add Medicine</a>
+            <a href="expiry.html">Expiry Tracking</a>
+            <a href="suppliers.html">Suppliers</a>
+            <a href="reports.html">Reports</a>
+            <a href="profile.html">Profile</a>
+        </nav>
+        <button onclick="logout()">Logout</button>
+    </aside>
+
+    <main class="main-content">
+        <h1>Add New Medicine</h1>
+        <p>Enter the medicine details below.</p>
+
+        <div class="dashboard-card">
+            <form id="addMedicineForm">
+
+                <label for="medicineName">Medicine Name</label>
+                <input type="text" id="medicineName"
+                    placeholder="Enter medicine name" required>
+
+                <label for="category">Category</label>
+                <input type="text" id="category"
+                    placeholder="Example: Tablet, Syrup">
+
+                <label for="quantity">Quantity</label>
+                <input type="number" id="quantity"
+                    min="0" value="0" required>
+
+                <label for="price">Price (₹)</label>
+                <input type="number" id="price"
+                    min="0" step="0.01" value="0" required>
+
+                <label for="expiryDate">Expiry Date</label>
+                <input type="date" id="expiryDate" required>
+
+                <button type="submit" class="auth-button"
+                    id="saveMedicineButton">
+                    Save Medicine
+                </button>
+
+                <p id="addMedicineMessage" role="status"></p>
+
+            </form>
+        </div>
+
+        <a href="medicines.html">← Back to Medicines</a>
+    </main>
+
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/medicines.js"></script>
+
+</body>
+</html>

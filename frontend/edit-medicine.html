@@ -1,0 +1,48 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Medicine | MediTrack</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <div class="auth-container">
+        <h1>Edit Medicine</h1>
+        <p>Update your medicine details</p>
+
+        <form id="editMedicineForm">
+
+            <label>Medicine Name</label>
+            <input type="text" id="medicineName" required>
+
+            <label>Category</label>
+            <input type="text" id="category">
+
+            <label>Quantity</label>
+            <input type="number" id="quantity" min="0" required>
+
+            <label>Price (₹)</label>
+            <input type="number" id="price" min="0" step="0.01" required>
+
+            <label>Expiry Date</label>
+            <input type="date" id="expiryDate" required>
+
+            <button type="submit" class="auth-button" id="updateMedicineButton">
+                Update Medicine
+            </button>
+
+            <p id="editMedicineMessage"></p>
+
+        </form>
+
+        <a href="medicines.html">Back to Medicines</a>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/edit-medicine.js"></script>
+
+</body>
+</html>

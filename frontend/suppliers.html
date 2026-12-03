@@ -1,0 +1,140 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suppliers | MediTrack</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsive.css">
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <h2>💊 MediTrack</h2>
+
+        <nav>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="medicines.html">Medicines</a>
+            <a href="add-medicine.html">Add Medicine</a>
+            <a href="expiry.html">Expiry Tracking</a>
+            <a href="suppliers.html" class="active">Suppliers</a>
+            <a href="reports.html">Reports</a>
+            <a href="profile.html">Profile</a>
+        </nav>
+
+        <button onclick="logout()">Logout</button>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <h1>Supplier Management</h1>
+        <p>Manage your medicine suppliers in one place.</p>
+
+        <!-- ADD SUPPLIER -->
+        <div class="dashboard-card">
+
+            <h2>➕ Add New Supplier</h2>
+
+            <form id="addSupplierForm">
+
+                <label>Supplier Name *</label>
+                <input
+                    type="text"
+                    id="supplierName"
+                    placeholder="Enter supplier name"
+                    required
+                >
+
+                <label>Contact Person</label>
+                <input
+                    type="text"
+                    id="contactPerson"
+                    placeholder="Enter contact person"
+                >
+
+                <label>Phone Number *</label>
+                <input
+                    type="tel"
+                    id="phone"
+                    placeholder="Enter phone number"
+                    required
+                >
+
+                <label>Email Address</label>
+                <input
+                    type="email"
+                    id="email"
+                    placeholder="Enter email address"
+                >
+
+                <label>Address</label>
+                <textarea
+                    id="address"
+                    placeholder="Enter supplier address"
+                    rows="3"
+                ></textarea>
+
+                <p id="supplierMessage" role="status"></p>
+
+                <button
+                    type="submit"
+                    id="saveSupplierButton"
+                    class="auth-button"
+                >
+                    Add Supplier
+                </button>
+
+            </form>
+
+        </div>
+
+        <!-- SUPPLIER LIST -->
+        <div class="dashboard-card">
+
+            <h2>📦 Supplier List</h2>
+
+            <input
+                type="search"
+                id="searchSupplier"
+                placeholder="Search suppliers..."
+            >
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Supplier Name</th>
+                            <th>Contact Person</th>
+                            <th>Phone</th>
+                            <th>Email</th>
+                            <th>Address</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="supplierTable">
+                        <tr>
+                            <td colspan="6">Loading suppliers...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/suppliers.js"></script>
+
+</body>
+</html>

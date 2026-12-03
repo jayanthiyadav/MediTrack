@@ -1,0 +1,86 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expiry Tracking | MediTrack</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="dashboard-container">
+
+    <aside class="sidebar">
+        <h2>💊 MediTrack</h2>
+        <nav>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="medicines.html">Medicines</a>
+            <a href="add-medicine.html">Add Medicine</a>
+            <a href="expiry.html" class="active">Expiry Tracking</a>
+            <a href="suppliers.html">Suppliers</a>
+            <a href="reports.html">Reports</a>
+            <a href="profile.html">Profile</a>
+        </nav>
+        <button onclick="logout()">Logout</button>
+    </aside>
+
+    <main class="main-content">
+        <h1>Expiry Tracking</h1>
+        <p>Monitor medicines approaching their expiry dates.</p>
+
+        <div class="dashboard-card">
+            <h2>Expiry Overview</h2>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3 id="expiredCount">0</h3>
+                    <p>Expired</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3 id="soonCount">0</h3>
+                    <p>Expiring in 30 Days</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3 id="safeCount">0</h3>
+                    <p>Safe Medicines</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-card">
+            <h2>Medicine Expiry Details</h2>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Medicine</th>
+                            <th>Quantity</th>
+                            <th>Expiry Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="expiryTable">
+                        <tr>
+                            <td colspan="4">Loading...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p id="expiryMessage"></p>
+        </div>
+
+    </main>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/expiry.js"></script>
+
+</body>
+</html>

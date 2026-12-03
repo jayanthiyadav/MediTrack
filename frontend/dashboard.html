@@ -1,0 +1,83 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | MediTrack</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="dashboard-page">
+
+    <aside class="sidebar">
+        <h2>💊 MediTrack</h2>
+
+        <nav>
+            <a href="dashboard.html" class="active">🏠 Dashboard</a>
+            <a href="medicines.html">💊 Medicines</a>
+            <a href="expiry.html">⏰ Expiry Tracking</a>
+            <a href="suppliers.html">🚚 Suppliers</a>
+            <a href="reports.html">📊 Reports</a>
+            <a href="profile.html">👤 Profile</a>
+        </nav>
+
+        <button onclick="logout()" class="logout-btn">Logout ↗</button>
+    </aside>
+
+    <main class="dashboard-main">
+        <header class="dashboard-header">
+            <div>
+                <h1>Dashboard</h1>
+                <p>Welcome to your MediTrack workspace!</p>
+            </div>
+            <div class="user-info" id="userInfo">Welcome!</div>
+        </header>
+
+        <section class="dashboard-stats">
+            <div class="stat-card">
+                <span>💊</span>
+                <h3>Total Medicines</h3>
+                <h2 id="totalMedicines">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <span>📦</span>
+                <h3>Total Stock</h3>
+                <h2 id="totalStock">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <span>⏰</span>
+                <h3>Expiring Soon</h3>
+                <h2 id="expiringSoon">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <span>⚠️</span>
+                <h3>Low Stock</h3>
+                <h2 id="lowStock">0</h2>
+            </div>
+        </section>
+
+        <section class="dashboard-welcome">
+            <h2>Manage Your Medicines Easily</h2>
+            <p>Track inventory, monitor expiry dates and view reports from one place.</p>
+            <a href="medicines.html" class="primary-btn">Manage Medicines →</a>
+        </section>
+
+        <section class="dashboard-bottom">
+            <div class="dashboard-panel">
+                <h2>Recent Activity</h2>
+                <p>Your medicine activities will appear here.</p>
+            </div>
+
+            <div class="dashboard-panel">
+                <h2>Expiry Alerts</h2>
+                <p>Your upcoming expiry alerts will appear here.</p>
+            </div>
+        </section>
+    </main>
+
+    <script src="js/dashboard.js"></script>
+</body>
+</html>

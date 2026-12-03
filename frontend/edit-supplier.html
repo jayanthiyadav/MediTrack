@@ -1,0 +1,63 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Supplier | MediTrack</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+<div class="dashboard-container">
+    <aside class="sidebar">
+        <h2>💊 MediTrack</h2>
+        <nav>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="medicines.html">Medicines</a>
+            <a href="add-medicine.html">Add Medicine</a>
+            <a href="expiry.html">Expiry Tracking</a>
+            <a href="suppliers.html" class="active">Suppliers</a>
+            <a href="reports.html">Reports</a>
+            <a href="profile.html">Profile</a>
+        </nav>
+        <button onclick="logout()">Logout</button>
+    </aside>
+
+    <main class="main-content">
+        <h1>Edit Supplier</h1>
+        <p>Update supplier information.</p>
+
+        <div class="dashboard-card">
+            <form id="editSupplierForm">
+                <label>Supplier Name</label>
+                <input type="text" id="supplierName" required>
+
+                <label>Contact Person</label>
+                <input type="text" id="contactPerson">
+
+                <label>Phone</label>
+                <input type="tel" id="phone" required>
+
+                <label>Email</label>
+                <input type="email" id="email">
+
+                <label>Address</label>
+                <textarea id="address"></textarea>
+
+                <p id="editSupplierMessage" role="status"></p>
+
+                <button type="submit" class="auth-button">
+                    Update Supplier
+                </button>
+                <a href="suppliers.html" class="auth-button">Cancel</a>
+            </form>
+        </div>
+    </main>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/edit-supplier.js"></script>
+</body>
+</html>
