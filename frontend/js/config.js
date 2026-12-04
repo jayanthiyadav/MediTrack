@@ -1,2 +1,2 @@
 
-const API_BASE_URL = "https://your-backend-name.onrender.com";
+const API_BASE_URL = "https://meditrack-jjdb.onrender.com";
