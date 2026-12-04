@@ -18,6 +18,7 @@ const app = express();
 const allowedOrigins = [
     "http://127.0.0.1:5500",
     "http://localhost:5500",
+    "https://medi-tra.netlify.app",
     process.env.FRONTEND_URL
 ].filter(Boolean);
 
@@ -55,8 +56,7 @@ app.get("/api/health", (req, res) => {
 app.use("/api/auth", require("./routes/auth"));
 app.use("/api/medicines", require("./routes/medicines"));
 app.use("/api/suppliers", require("./routes/suppliers"));
-
-// Reports and dashboard will be enabled after PostgreSQL migration.
+app.use("/api/dashboard", require("./routes/dashboard"));
 
 // 404 ROUTE
 app.use((req, res) => {
