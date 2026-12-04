@@ -5,14 +5,16 @@ if (!process.env.JWT_SECRET) {
     throw new Error("JWT_SECRET environment variable is required");
 }
 
+if (!process.env.DATABASE_URL) {
+    throw new Error("DATABASE_URL environment variable is required");
+}
+
 const express = require("express");
 const cors = require("cors");
 
-require("./database");
-
 const app = express();
 
-// CORS configuration
+// CORS CONFIGURATION
 const allowedOrigins = [
     "http://127.0.0.1:5500",
     "http://localhost:5500",
@@ -44,17 +46,17 @@ app.get("/api/health", (req, res) => {
     res.json({
         application: "MediTrack",
         backend: "Node.js + Express",
-        database: "SQLite Connected",
+        database: "Supabase PostgreSQL",
         status: "Running successfully"
     });
 });
 
-// API ROUTES
+// POSTGRESQL API ROUTES
 app.use("/api/auth", require("./routes/auth"));
 app.use("/api/medicines", require("./routes/medicines"));
 app.use("/api/suppliers", require("./routes/suppliers"));
-app.use("/api/reports", require("./routes/reports"));
-app.use("/api/dashboard", require("./routes/dashboard"));
+
+// Reports and dashboard will be enabled after PostgreSQL migration.
 
 // 404 ROUTE
 app.use((req, res) => {
@@ -86,6 +88,6 @@ app.listen(PORT, "0.0.0.0", () => {
     console.log("MediTrack Backend Started!");
     console.log(`Server running on port ${PORT}`);
     console.log("Technology: Node.js + Express");
-    console.log("Database: SQLite");
+    console.log("Database: Supabase PostgreSQL");
     console.log("--------------------------------");
 });
