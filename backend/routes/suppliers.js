@@ -1,7 +1,7 @@
 
 const express = require("express");
 const jwt = require("jsonwebtoken");
-const db = require("../database");
+const db = require("../database-postgres");
 
 const router = express.Router();
 const SECRET_KEY = process.env.JWT_SECRET;
@@ -31,18 +31,19 @@ function authenticate(req, res, next) {
 }
 
 // GET ALL SUPPLIERS
-router.get("/", authenticate, (req, res) => {
+router.get("/", authenticate, async (req, res) => {
     try {
-        const suppliers = db.prepare(`
+        const result = await db.query(`
             SELECT * FROM suppliers
-            WHERE user_id = ?
+            WHERE user_id = $1
             ORDER BY id DESC
-        `).all(req.userId);
+        `, [req.userId]);
 
-        res.json(suppliers);
+        res.json(result.rows);
 
     } catch (error) {
-        console.error(error);
+        console.error("Load suppliers error:", error);
+
         res.status(500).json({
             message: "Unable to load suppliers"
         });
@@ -50,7 +51,7 @@ router.get("/", authenticate, (req, res) => {
 });
 
 // ADD SUPPLIER
-router.post("/", authenticate, (req, res) => {
+router.post("/", authenticate, async (req, res) => {
     try {
         const {
             supplier_name,
@@ -60,32 +61,34 @@ router.post("/", authenticate, (req, res) => {
             address
         } = req.body;
 
-        if (!supplier_name || !phone) {
+        if (!supplier_name || !supplier_name.trim() || !phone || !phone.trim()) {
             return res.status(400).json({
                 message: "Supplier name and phone are required"
             });
         }
 
-        const result = db.prepare(`
+        const result = await db.query(`
             INSERT INTO suppliers
             (user_id, supplier_name, contact_person, phone, email, address)
-            VALUES (?, ?, ?, ?, ?, ?)
-        `).run(
+            VALUES ($1, $2, $3, $4, $5, $6)
+            RETURNING *
+        `, [
             req.userId,
             supplier_name.trim(),
             contact_person || "",
             phone.trim(),
             email || "",
             address || ""
-        );
+        ]);
 
         res.status(201).json({
             message: "Supplier added successfully!",
-            id: result.lastInsertRowid
+            supplier: result.rows[0]
         });
 
     } catch (error) {
-        console.error(error);
+        console.error("Add supplier error:", error);
+
         res.status(500).json({
             message: "Unable to add supplier"
         });
@@ -93,7 +96,7 @@ router.post("/", authenticate, (req, res) => {
 });
 
 // UPDATE SUPPLIER
-router.put("/:id", authenticate, (req, res) => {
+router.put("/:id", authenticate, async (req, res) => {
     try {
         const {
             supplier_name,
@@ -103,21 +106,22 @@ router.put("/:id", authenticate, (req, res) => {
             address
         } = req.body;
 
-        if (!supplier_name || !phone) {
+        if (!supplier_name || !supplier_name.trim() || !phone || !phone.trim()) {
             return res.status(400).json({
                 message: "Supplier name and phone are required"
             });
         }
 
-        const result = db.prepare(`
+        const result = await db.query(`
             UPDATE suppliers
-            SET supplier_name = ?,
-                contact_person = ?,
-                phone = ?,
-                email = ?,
-                address = ?
-            WHERE id = ? AND user_id = ?
-        `).run(
+            SET supplier_name = $1,
+                contact_person = $2,
+                phone = $3,
+                email = $4,
+                address = $5
+            WHERE id = $6 AND user_id = $7
+            RETURNING id
+        `, [
             supplier_name.trim(),
             contact_person || "",
             phone.trim(),
@@ -125,9 +129,9 @@ router.put("/:id", authenticate, (req, res) => {
             address || "",
             req.params.id,
             req.userId
-        );
+        ]);
 
-        if (result.changes === 0) {
+        if (result.rows.length === 0) {
             return res.status(404).json({
                 message: "Supplier not found"
             });
@@ -138,7 +142,8 @@ router.put("/:id", authenticate, (req, res) => {
         });
 
     } catch (error) {
-        console.error(error);
+        console.error("Update supplier error:", error);
+
         res.status(500).json({
             message: "Unable to update supplier"
         });
@@ -146,14 +151,18 @@ router.put("/:id", authenticate, (req, res) => {
 });
 
 // DELETE SUPPLIER
-router.delete("/:id", authenticate, (req, res) => {
+router.delete("/:id", authenticate, async (req, res) => {
     try {
-        const result = db.prepare(`
+        const result = await db.query(`
             DELETE FROM suppliers
-            WHERE id = ? AND user_id = ?
-        `).run(req.params.id, req.userId);
+            WHERE id = $1 AND user_id = $2
+            RETURNING id
+        `, [
+            req.params.id,
+            req.userId
+        ]);
 
-        if (result.changes === 0) {
+        if (result.rows.length === 0) {
             return res.status(404).json({
                 message: "Supplier not found"
             });
@@ -164,7 +173,8 @@ router.delete("/:id", authenticate, (req, res) => {
         });
 
     } catch (error) {
-        console.error(error);
+        console.error("Delete supplier error:", error);
+
         res.status(500).json({
             message: "Unable to delete supplier"
         });

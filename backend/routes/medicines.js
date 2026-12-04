@@ -1,12 +1,12 @@
 
 const express = require("express");
 const jwt = require("jsonwebtoken");
-const db = require("../database");
+const db = require("../database-postgres");
 
 const router = express.Router();
 const SECRET_KEY = process.env.JWT_SECRET;
 
-// Verify logged-in user
+// AUTHENTICATION
 function authenticate(req, res, next) {
     try {
         const authHeader = req.headers.authorization;
@@ -31,18 +31,18 @@ function authenticate(req, res, next) {
 }
 
 // GET ALL MEDICINES
-router.get("/", authenticate, (req, res) => {
+router.get("/", authenticate, async (req, res) => {
     try {
-        const medicines = db.prepare(`
+        const result = await db.query(`
             SELECT * FROM medicines
-            WHERE user_id = ?
+            WHERE user_id = $1
             ORDER BY id DESC
-        `).all(req.userId);
+        `, [req.userId]);
 
-        res.json(medicines);
+        res.json(result.rows);
 
     } catch (error) {
-        console.error(error);
+        console.error("Load medicines error:", error);
         res.status(500).json({
             message: "Unable to load medicines"
         });
@@ -50,7 +50,7 @@ router.get("/", authenticate, (req, res) => {
 });
 
 // ADD MEDICINE
-router.post("/", authenticate, (req, res) => {
+router.post("/", authenticate, async (req, res) => {
     try {
         const {
             medicine_name,
@@ -62,6 +62,7 @@ router.post("/", authenticate, (req, res) => {
 
         if (
             !medicine_name ||
+            !medicine_name.trim() ||
             !expiry_date ||
             quantity === undefined ||
             price === undefined
@@ -82,26 +83,27 @@ router.post("/", authenticate, (req, res) => {
             });
         }
 
-        const result = db.prepare(`
+        const result = await db.query(`
             INSERT INTO medicines
             (user_id, medicine_name, category, quantity, price, expiry_date)
-            VALUES (?, ?, ?, ?, ?, ?)
-        `).run(
+            VALUES ($1, $2, $3, $4, $5, $6)
+            RETURNING *
+        `, [
             req.userId,
             medicine_name.trim(),
             category || "",
             Number(quantity),
             Number(price),
             expiry_date
-        );
+        ]);
 
         res.status(201).json({
             message: "Medicine added successfully",
-            id: result.lastInsertRowid
+            medicine: result.rows[0]
         });
 
     } catch (error) {
-        console.error(error);
+        console.error("Add medicine error:", error);
         res.status(500).json({
             message: "Unable to add medicine"
         });
@@ -109,7 +111,7 @@ router.post("/", authenticate, (req, res) => {
 });
 
 // UPDATE MEDICINE
-router.put("/:id", authenticate, (req, res) => {
+router.put("/:id", authenticate, async (req, res) => {
     try {
         const {
             medicine_name,
@@ -121,6 +123,7 @@ router.put("/:id", authenticate, (req, res) => {
 
         if (
             !medicine_name ||
+            !medicine_name.trim() ||
             !expiry_date ||
             !Number.isInteger(Number(quantity)) ||
             Number(quantity) < 0 ||
@@ -132,15 +135,16 @@ router.put("/:id", authenticate, (req, res) => {
             });
         }
 
-        const result = db.prepare(`
+        const result = await db.query(`
             UPDATE medicines
-            SET medicine_name = ?,
-                category = ?,
-                quantity = ?,
-                price = ?,
-                expiry_date = ?
-            WHERE id = ? AND user_id = ?
-        `).run(
+            SET medicine_name = $1,
+                category = $2,
+                quantity = $3,
+                price = $4,
+                expiry_date = $5
+            WHERE id = $6 AND user_id = $7
+            RETURNING id
+        `, [
             medicine_name.trim(),
             category || "",
             Number(quantity),
@@ -148,9 +152,9 @@ router.put("/:id", authenticate, (req, res) => {
             expiry_date,
             req.params.id,
             req.userId
-        );
+        ]);
 
-        if (result.changes === 0) {
+        if (result.rows.length === 0) {
             return res.status(404).json({
                 message: "Medicine not found"
             });
@@ -161,7 +165,7 @@ router.put("/:id", authenticate, (req, res) => {
         });
 
     } catch (error) {
-        console.error(error);
+        console.error("Update medicine error:", error);
         res.status(500).json({
             message: "Unable to update medicine"
         });
@@ -169,14 +173,18 @@ router.put("/:id", authenticate, (req, res) => {
 });
 
 // DELETE MEDICINE
-router.delete("/:id", authenticate, (req, res) => {
+router.delete("/:id", authenticate, async (req, res) => {
     try {
-        const result = db.prepare(`
+        const result = await db.query(`
             DELETE FROM medicines
-            WHERE id = ? AND user_id = ?
-        `).run(req.params.id, req.userId);
+            WHERE id = $1 AND user_id = $2
+            RETURNING id
+        `, [
+            req.params.id,
+            req.userId
+        ]);
 
-        if (result.changes === 0) {
+        if (result.rows.length === 0) {
             return res.status(404).json({
                 message: "Medicine not found"
             });
@@ -187,7 +195,7 @@ router.delete("/:id", authenticate, (req, res) => {
         });
 
     } catch (error) {
-        console.error(error);
+        console.error("Delete medicine error:", error);
         res.status(500).json({
             message: "Unable to delete medicine"
         });

@@ -3,7 +3,7 @@ const express = require("express");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
-const db = require("../database");
+const db = require("../database-postgres");
 
 const router = express.Router();
 const SECRET_KEY = process.env.JWT_SECRET;
@@ -12,8 +12,8 @@ const SECRET_KEY = process.env.JWT_SECRET;
 function verifyPassword(password, storedHash) {
     if (storedHash.startsWith("scrypt:")) {
         const [algorithm, salt, hash] = storedHash.split("$");
-
         const [, n, r, p] = algorithm.split(":");
+
         const expected = Buffer.from(hash, "hex");
 
         const actual = crypto.scryptSync(
@@ -59,7 +59,7 @@ function authenticate(req, res, next) {
 }
 
 // REGISTER
-router.post("/register", (req, res) => {
+router.post("/register", async (req, res) => {
     try {
         const { full_name, email, password, role } = req.body;
 
@@ -75,35 +75,39 @@ router.post("/register", (req, res) => {
             });
         }
 
-        const existingUser = db.prepare(
-            "SELECT id FROM users WHERE email = ?"
-        ).get(email);
+        const existingUser = await db.query(
+            "SELECT id FROM users WHERE email = $1",
+            [email]
+        );
 
-        if (existingUser) {
+        if (existingUser.rows.length > 0) {
             return res.status(409).json({
                 message: "Account already exists"
             });
         }
 
-        const hashedPassword = bcrypt.hashSync(password, 10);
+        const hashedPassword = await bcrypt.hash(password, 10);
 
-        const result = db.prepare(`
-            INSERT INTO users (full_name, email, password, role)
-            VALUES (?, ?, ?, ?)
-        `).run(full_name, email, hashedPassword, role);
+        const result = await db.query(
+            `INSERT INTO users (full_name, email, password, role)
+             VALUES ($1, $2, $3, $4)
+             RETURNING id, full_name, email, role`,
+            [full_name.trim(), email.trim().toLowerCase(), hashedPassword, role]
+        );
 
         res.status(201).json({
             message: "Account created successfully",
-            user: {
-                id: result.lastInsertRowid,
-                full_name,
-                email,
-                role
-            }
+            user: result.rows[0]
         });
 
     } catch (error) {
         console.error("Registration error:", error);
+
+        if (error.code === "23505") {
+            return res.status(409).json({
+                message: "Account already exists"
+            });
+        }
 
         res.status(500).json({
             message: "Registration failed"
@@ -112,7 +116,7 @@ router.post("/register", (req, res) => {
 });
 
 // LOGIN
-router.post("/login", (req, res) => {
+router.post("/login", async (req, res) => {
     try {
         const { email, password } = req.body;
 
@@ -122,9 +126,12 @@ router.post("/login", (req, res) => {
             });
         }
 
-        const user = db.prepare(
-            "SELECT * FROM users WHERE email = ?"
-        ).get(email);
+        const result = await db.query(
+            "SELECT * FROM users WHERE email = $1",
+            [email.trim().toLowerCase()]
+        );
+
+        const user = result.rows[0];
 
         if (!user || !verifyPassword(password, user.password)) {
             return res.status(401).json({
@@ -134,11 +141,12 @@ router.post("/login", (req, res) => {
 
         // Upgrade old Python password hash
         if (user.password.startsWith("scrypt:")) {
-            const newHash = bcrypt.hashSync(password, 10);
+            const newHash = await bcrypt.hash(password, 10);
 
-            db.prepare(
-                "UPDATE users SET password = ? WHERE id = ?"
-            ).run(newHash, user.id);
+            await db.query(
+                "UPDATE users SET password = $1 WHERE id = $2",
+                [newHash, user.id]
+            );
         }
 
         const token = jwt.sign(
@@ -168,21 +176,22 @@ router.post("/login", (req, res) => {
 });
 
 // GET PROFILE
-router.get("/profile", authenticate, (req, res) => {
+router.get("/profile", authenticate, async (req, res) => {
     try {
-        const user = db.prepare(`
-            SELECT id, full_name, email, role
-            FROM users
-            WHERE id = ?
-        `).get(req.user.id);
+        const result = await db.query(
+            `SELECT id, full_name, email, role
+             FROM users
+             WHERE id = $1`,
+            [req.user.id]
+        );
 
-        if (!user) {
+        if (result.rows.length === 0) {
             return res.status(404).json({
                 message: "User not found"
             });
         }
 
-        res.json(user);
+        res.json(result.rows[0]);
 
     } catch (error) {
         console.error("Profile error:", error);
@@ -194,7 +203,7 @@ router.get("/profile", authenticate, (req, res) => {
 });
 
 // UPDATE PROFILE
-router.put("/profile", authenticate, (req, res) => {
+router.put("/profile", authenticate, async (req, res) => {
     try {
         const { full_name } = req.body;
 
@@ -204,14 +213,23 @@ router.put("/profile", authenticate, (req, res) => {
             });
         }
 
-        db.prepare(`
-            UPDATE users
-            SET full_name = ?
-            WHERE id = ?
-        `).run(full_name.trim(), req.user.id);
+        const result = await db.query(
+            `UPDATE users
+             SET full_name = $1
+             WHERE id = $2
+             RETURNING id, full_name, email, role`,
+            [full_name.trim(), req.user.id]
+        );
+
+        if (result.rows.length === 0) {
+            return res.status(404).json({
+                message: "User not found"
+            });
+        }
 
         res.json({
-            message: "Profile updated successfully"
+            message: "Profile updated successfully",
+            user: result.rows[0]
         });
 
     } catch (error) {
