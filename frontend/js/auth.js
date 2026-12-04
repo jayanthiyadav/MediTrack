@@ -1,5 +1,5 @@
 
-const API_URL = "http://127.0.0.1:5000/api/auth";
+const API_URL = "https://meditrack-jjdb.onrender.com/api/auth";
 
 // REGISTER
 async function registerUser(event) {
